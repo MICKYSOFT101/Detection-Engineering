@@ -1,0 +1,14 @@
+// Detection 1: Password guessing followed by a successful logon
+// Sentinel rule name: failed logon followed by success
+// Severity: High | MITRE ATT&CK: T1110.001 (Password Guessing)
+// Data source: SecurityEvent (Windows Security events via Azure Monitor Agent)
+// Logic: an account with 2 or more failed logons (4625) and at least one successful logon (4624)
+// Known gap: does not check that the success happened AFTER the failures (see README, Improvements Identified)
+
+SecurityEvent
+| where EventID in (4624, 4625)
+| summarize
+    FailureCount = countif(EventID == 4625),
+    SuccessCount = countif(EventID == 4624)
+    by TargetAccount
+| where FailureCount >= 2 and SuccessCount > 0
